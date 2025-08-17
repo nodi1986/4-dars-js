@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyMemory Tarjimon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-6">
+  <div class="bg-gray-800 p-6 rounded-2xl w-full max-w-md shadow-lg">
+    <h1 class="text-2xl font-bold text-center mb-4">🌐 MyMemory Tarjimon</h1>
+
+    <!-- Til tanlash -->
+    <div class="flex gap-2 mb-3">
+      <select id="fromLang" class="flex-1 p-2 rounded bg-gray-700">
+        <option value="uz">Uzbek</option>
+        <option value="en">English</option>
+        <option value="ru">Russian</option>
+        <option value="es">Spanish</option>
+      </select>
+      <span class="text-xl">➡️</span>
+      <select id="toLang" class="flex-1 p-2 rounded bg-gray-700">
+        <option value="en">English</option>
+        <option value="uz">Uzbek</option>
+        <option value="ru">Russian</option>
+        <option value="es">Spanish</option>
+      </select>
+    </div>
+
+    <!-- Input -->
+    <textarea id="inputText" rows="4" placeholder="Matn yozing..." class="w-full p-3 rounded bg-gray-700 text-white mb-3"></textarea>
+
+    <!-- Button -->
+    <button id="btnTranslate" class="w-full bg-blue-600 hover:bg-blue-500 p-2 rounded font-semibold">
+      Tarjima qilish
+    </button>
+
+    <!-- Output -->
+    <div id="outputText" class="mt-4 p-3 rounded bg-gray-700 min-h-[80px] whitespace-pre-wrap"></div>
+    <p id="status" class="text-sm text-gray-400 mt-2"></p>
+  </div>
+
+  <script>
+    const inputText = document.getElementById("inputText");
+    const outputText = document.getElementById("outputText");
+    const btn = document.getElementById("btnTranslate");
+    const status = document.getElementById("status");
+    const fromLang = document.getElementById("fromLang");
+    const toLang = document.getElementById("toLang");
+
+    btn.addEventListener("click", async () => {
+      const text = inputText.value.trim();
+      if (!text) {
+        status.textContent = "Matn yozing...";
+        outputText.textContent = "";
+        return;
+      }
+
+      status.textContent = "⏳ Tarjima qilinyapti...";
+      outputText.textContent = "";
+
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${fromLang.value}|${toLang.value}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.responseData.translatedText) {
+          outputText.textContent = data.responseData.translatedText;
+          status.textContent = "✅ Tugadi";
+        } else {
+          status.textContent = "⚠️ Tarjima topilmadi";
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "❌ Xatolik: internet yoki server muammo";
+      }
+    });
+  </script>
+</body>
+</html>
